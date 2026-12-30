@@ -1,0 +1,6 @@
+{
+  "rewrites": [
+    { "source": "/newsletter/2026", "destination": "/newsletter/2026/index.html" },
+    { "source": "/en/newsletter/2026", "destination": "/en/newsletter/2026/index.html" }
+  ]
+}
