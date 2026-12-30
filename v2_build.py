@@ -1,7 +1,9 @@
-import re
-src=open('/workspace/goe_landing/d_build.py').read()
-CSS=src[src.index("CSS='''")+7:src.index("'''",src.index("CSS='''")+7)]
-CSS=CSS.replace('</style>','''
+import re, os
+_DBUILD='/workspace/goe_landing/d_build.py'
+if os.path.exists(_DBUILD):
+  src=open(_DBUILD).read()
+  CSS=src[src.index("CSS='''")+7:src.index("'''",src.index("CSS='''")+7)]
+  CSS=CSS.replace('</style>','''
 .logos{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-top:40px}.logos div{background:#0f1c34;border:1px solid #1e2b45;border-radius:14px;height:110px;display:grid;place-items:center;padding:22px}.logos img{max-width:78%;max-height:44px;filter:brightness(0) invert(1);opacity:.9}
 .lhd,.lrow{display:grid;grid-template-columns:40px 84px 1fr 100px;gap:10px;align-items:center;padding:10px 4px;border-bottom:1px dashed #2a3a58;font-size:13px}.lhd{color:#7f90ab;font-size:11px;letter-spacing:.08em;text-transform:uppercase;margin-top:12px}.lrow small{color:#7f90ab;font-family:monospace}.lrow .d{font-family:monospace;color:#cfe0ff}.lrow b{color:#fff;font-weight:600}.lrow .lst,.lrow .ver{white-space:nowrap;text-align:center;}.lrow .lst{background:none;font-size:11px;padding:3px 9px;border-radius:99px;border:1px solid #f0b54a;color:#f0b54a}
 .logos img.keep{filter:none;opacity:1}
@@ -37,6 +39,14 @@ table.cal{width:100%;border-collapse:collapse;margin-top:36px;background:#fff;bo
 .stats b span,.kpis b span,.dt b span{font-size:inherit!important;color:inherit!important}.up{display:grid;grid-template-columns:110px 1fr auto;gap:24px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:16px;padding:24px;margin-top:14px}.up .dt{text-align:center;background:var(--deep);color:#fff;border-radius:12px;padding:14px}.up .dt b{font-size:30px;display:block;line-height:1}.up h3{font-size:19px;font-weight:800}.up p{color:var(--mute);font-size:14px}
 @media(max-width:900px){.logos,.ladder,.gal,.struct{grid-template-columns:1fr 1fr}form.f{grid-template-columns:1fr}form.f .full{grid-column:auto}.up{grid-template-columns:1fr}.lb{display:none}}
 </style><script>function sub(f){var e=document.body.classList.contains('en');f.innerHTML='<p class=full style="font-weight:700;font-size:18px">✓ '+(e?'Thank you! (demo form, not yet wired to a CRM)':'Cảm ơn! (form demo, chưa nối CRM)')+'</p>';return false}function L(){document.body.classList.toggle('en');localStorage.goeLang=document.body.classList.contains('en')?'en':'vi'}document.addEventListener('DOMContentLoaded',()=>{if(localStorage.goeLang==='en')document.body.classList.add('en')})</script>''')
+else:
+  _html=open('index.html').read()
+  _s=_html.index('<style>')+7
+  _e=_html.index('</script>',_s)+len('</script>')
+  CSS='<style>'+_html[_s:_e].replace('.navoff{cursor:default!important;opacity:.45}footer .navoff{display:block;padding:0;margin:0 0 8px}','')
+_DONE='.lrow .done{background:none;font-size:11px;padding:3px 9px;border-radius:99px;border:1px solid #3ecf8e;color:#3ecf8e;white-space:nowrap;text-align:center}'
+if _DONE not in CSS:
+  CSS=CSS.replace('</style>',_DONE+'</style>',1)
 def T(v,e): return f'<span class="vi">{v}</span><span class="en">{e}</span>'
 PH=lambda s:f'<span class="ph">{s}</span>'
 NAV=[('index.html',T('Trang chủ','Home')),('about.html','About us'),('ledger.html','The Vietnam Ledger'),('activities.html','Activities'),('blog.html','Insights')]
@@ -49,7 +59,7 @@ FOOT=f'''<footer><div class="w"><div class="top"><div><img src="img/logo-goe.png
 <div><h4>{T("Liên hệ","Contact")}</h4><p>{T("Tầng 21, Friendship Tower, 31 Lê Duẩn, TP.HCM","Floor 21, Friendship Tower, 31 Le Duan, HCMC")}<br>{T("Hiện diện tại VIFC Đà Nẵng","Present at VIFC Da Nang")}</p></div></div>
 <div class="bot"><span>© 2026 GOE Alliance · Global On-chain Economy Alliance</span><span>{T("Thành viên chiến lược VIFC TP.HCM","Strategic member of VIFC HCMC")}</span></div></div></footer>'''
 def page(fn,title,cur,body,solid=True):
-  open(fn,'w').write(f'<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{title}</title><link rel="icon" href="fav.png">{CSS}</head><body>{nav(cur,solid)}{body}{FOOT}</body></html>')
+  open(fn,'w').write(f'<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{title}</title><link rel="icon" href="fav.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">\n{CSS}</head><body>{nav(cur,solid)}{body}{FOOT}</body></html>')
 def ph(e,t,l='',cls=''):  # page hero
   return f'<header class="phero {cls}"><div class="w"><div class="eb">{e}</div><h1>{t}</h1><p>{l}</p></div></header>'
 def sec(cls,e,h,l,inner,id=''):
@@ -74,11 +84,11 @@ def feat(p): return f'<a class="feat" href="blog/{p["slug"]}.html"><img src="{p[
 FEAT=feat(BP[0])
 
 # ================= INDEX
-H=f'''<header class="hero" style="padding-top:120px"><div class="w"><div><span class="tagl"><b>28/11</b>{T("Ra mắt Commodity Finance Network tại Đà Nẵng","Launching Commodity Finance Network in Da Nang")}</span>
+H=f'''<header class="hero" style="padding-top:120px"><div class="w"><div><span class="tagl"><b>28/11</b>{T("Ra mắt TIN Circle tại Đà Nẵng","Launching TIN Circle in Da Nang")}</span>
 <h1>The Vietnam<br><em>Ledger</em></h1><p style="font-size:20px;color:#fff;font-weight:600">{T("Sổ cái kinh tế thực của khu vực, khởi nguồn từ Việt Nam","The real-economy ledger of the region, starting from Vietnam")}</p>
 <p style="margin-top:10px">{T("GOE đưa kinh tế thực của Việt Nam lên hạ tầng on-chain, để mỗi lợi thế trở thành tài sản mà vốn quốc tế đầu tư được.","GOE brings Vietnam's real economy onto on-chain infrastructure, so each advantage becomes an asset international capital can invest in.")}</p>
 <a class="btn" href="#form">Join us →</a></div>
-<div class="glass"><div class="hd"><span>GOE · LEDGER</span><span class="live">● {T("BẢN GHI","RECORD")}</span></div><img src="img/shared-ledger.jpg" alt="" style="height:240px;object-fit:cover;width:100%"><div class="lhd"><span>#</span><span>{T("Ngày","Date")}</span><span>{T("Bản ghi","Record")}</span><span>{T("Trạng thái","Status")}</span></div><div class="lrow"><small>#001</small><span class="d">28/11/2026</span><b>{T("Ra mắt CFN tại Đà Nẵng","CFN launch in Da Nang")}</b><span class="lst">{T("Sắp diễn ra","Upcoming")}</span></div><div class="lrow"><small>#002</small><span class="d">20/12/2026</span><b>{T("Giao dịch đầu tiên Hành lang Việt Nam–Thái Lan","First Vietnam–Thailand corridor transaction")}</b><span class="lst">{T("Sắp diễn ra","Upcoming")}</span></div></div></div></header>'''
+<div class="glass"><div class="hd"><span>GOE · LEDGER</span><span class="live">● {T("BẢN GHI","RECORD")}</span></div><img src="img/shared-ledger.jpg" alt="" style="height:240px;object-fit:cover;width:100%"><div class="lhd"><span>#</span><span>{T("Ngày","Date")}</span><span>{T("Bản ghi","Record")}</span><span>{T("Trạng thái","Status")}</span></div><div class="lrow"><small>#001</small><span class="d">28/11/2026</span><b>{T("Ra mắt TIN Circle tại Đà Nẵng","TIN Circle launch in Da Nang")}</b><span class="done">{T("Đã diễn ra","Completed")}</span></div><div class="lrow"><small>#002</small><span class="d">20/12/2026</span><b>{T("Giao dịch đầu tiên Hành lang Việt Nam–Thái Lan","First Vietnam–Thailand corridor transaction")}</b><span class="lst">{T("Sắp diễn ra","Upcoming")}</span></div></div></div></header>'''
 TRUST=f'''<section class="dark"><div class="w"><div class="eb">Trusted by the visionaries</div><h2>{T("Thành viên đồng hành","Our members")}</h2>{LG}
 <div class="cta" style="margin-top:40px"><div><p style="font-size:18px">{T("Các Thành viên Cốt lõi sẽ đóng vai trò dẫn dắt trong một phòng thí nghiệm kinh tế mở, nơi các mô hình kinh tế on-chain được thử nghiệm, kiểm chứng và đưa vào thực tế.","Core Members will play a leading role inside an open economic laboratory, where on-chain economic models are tested, validated and brought into practice.")}</p></div><div><a class="btn" href="#form">Join us →</a></div></div></div></section>'''
 ADV=sec('white','01 · '+T('Lợi thế','Advantages'),T('Việt Nam có ba lợi thế mà không ai sao chép được','Vietnam has three advantages no one can copy'),'',f'''<div class="stats"><div><span style="color:#9fb0c6">{T("Sản phẩm","Products")}</span><b>{T("Hàng thật","Real goods")}</b><span style="color:#c3cddb">{T("Nông sản, thủy sản, hàng chế biến; công xưởng đang lớn nhất Đông Nam Á; ẩm thực, văn hóa, điểm đến.","Agri, seafood, processed goods; SE Asia's fastest-growing factory floor; food, culture, destinations.")}</span></div>
@@ -109,7 +119,7 @@ FAQ=[('GOE là gì?','What is GOE?','Liên minh Kinh tế On-chain Toàn cầu (
 ('GOE làm việc ở những khâu nào?','Where does GOE work?','Định danh doanh nghiệp, truy xuất nguồn gốc, chứng từ điện tử và tài trợ thương mại, bắt đầu từ cơ chế thử nghiệm có kiểm soát.','Business identity, traceability, electronic documents and trade finance, starting from a controlled pilot mechanism.'),
 ('GOE được tổ chức thế nào?','How is GOE structured?','Liên minh theo Tuyên bố Thành viên Sáng lập; một công ty TNHH tại Việt Nam vận hành; mỗi dự án có pháp nhân riêng (SPV).','An alliance under the Founding Members\' Declaration; a Vietnamese LLC operates it; each project has its own SPV.'),
 ('The Vietnam Ledger là gì?','What is The Vietnam Ledger?','Chuỗi đối thoại hai chiều T11/2026 – T3/2027 qua podcast, webinar và newsletter, GOE làm host.','A two-way dialogue series, Nov 2026 – Mar 2027, via podcast, webinar and newsletter, hosted by GOE.'),
-('Sự kiện sắp tới?','Upcoming events?','28/11 tại Đà Nẵng: ra mắt Mạng lưới Tài chính Hàng hóa (CFN). 20/12: ra mắt hành lang Việt Nam – Thái Lan. ','28/11 in Da Nang: Commodity Finance Network (CFN) launch. 20/12: Vietnam – Thailand corridor launch.'),
+('Sự kiện sắp tới?','Upcoming events?','28/11 tại Đà Nẵng: TIN Circle (trước đây là CFN) đã ra mắt. 20/12: ra mắt hành lang Việt Nam – Thái Lan. ','28/11 in Da Nang: TIN Circle (formerly CFN) launched. 20/12: Vietnam – Thailand corridor launch.'),
 ('Liên hệ GOE ở đâu?','How do I contact GOE?','Tầng 21, Friendship Tower, 31 Lê Duẩn, TP.HCM · khoa.nguyen@goealliance.org.','Floor 21, Friendship Tower, 31 Le Duan, HCMC · khoa.nguyen@goealliance.org.')]
 FQ=sec('white','07 · FAQ',T('Câu hỏi thường gặp','Frequently asked questions'),'','<div style="margin-top:30px;max-width:860px">'+''.join(f'<details {"open" if i==0 else ""}><summary>{T(a,b)}</summary><p>{T(c,d)}</p></details>' for i,(a,b,c,d) in enumerate(FAQ))+'</div>')
 page('index.html','GOE Alliance · The Vietnam Ledger','index.html',H+TRUST+ADV+DO1+DO2+PROG+BLOG+FORM+FQ,solid=False)
@@ -119,7 +129,7 @@ TL=[('2025',T('Ra đời tại Diễn đàn Kinh tế Mùa Thu 2025','Born at th
 ('21/01/2026',T('Davos','Davos'),T('Nguyễn Thành Trung (CEO Sky Mavis) ký MOU với Crystal Intelligence và Sumsub.','Nguyen Thanh Trung (CEO Sky Mavis) signed MOUs with Crystal Intelligence and Sumsub.'),'davos',''),
 ('11/02/2026',T('Thành viên chiến lược VIFC TP.HCM','Strategic member of VIFC HCMC'),T('Đồng hành cùng VIFC TP.HCM; hiện diện tại VIFC Đà Nẵng.','Working with VIFC HCMC; present at VIFC Da Nang.'),'vifc-certificate',''),
 ('29/07/2026',T('Ra mắt VIPL tại VGIC 2026','VIPL launched at VGIC 2026'),T('100+ nhà đổi mới đến từ 30+ quốc gia.','100+ innovators from 30+ countries.'),'vipl-launch',''),
-('28/11/2026',T('Ra mắt Mạng lưới Tài chính Hàng hóa (CFN) tại Đà Nẵng','Commodity Finance Network (CFN) launch in Da Nang'),T('Sự kiện offline đầu mùa.','First offline event of the season.'),'','nx'),
+('28/11/2026',T('Ra mắt TIN Circle tại Đà Nẵng','TIN Circle launch in Da Nang'),T('Sự kiện offline đầu mùa. Trước đây gọi là CFN.','First offline event of the season. Formerly known as CFN.'),'',''),
 ('20/12/2026',T('Ra mắt hành lang Việt Nam – Thái Lan','Vietnam – Thailand corridor launch'),T('UAE, Anh, Trung – Đông Âu đang mở.','UAE, UK, Central–Eastern Europe opening.'),'','nx')]
 TLH='<div class="tl">'+''.join(f'<div class="e {c}"><div class="d">{d}</div><h3>{h}</h3><p>{p}</p>{f"<img src=img/photos/{i}.jpg>" if i else ""}</div>' for d,h,p,i,c in TL)+'</div>'
 PPL=[('TT','TS. Tony Tran','',T('Diễn giả tại hội thảo UEH, VIFC (08/02/2026) và HIDS.','Speaker at UEH workshop, VIFC (08/02/2026) and HIDS.')),
@@ -171,7 +181,8 @@ F=[('all',T('Tất cả','All')),('event',T('Sự kiện','Events')),('pilot',T(
 ACT=ph('Activities',T('Hoạt động <em>đã ghi sổ</em>','Activities <em>on the record</em>'),T('Hình ảnh thật từ các sự kiện, thí điểm và đối thoại của GOE.','Real photos from GOE events, pilots and dialogues.'))+\
 f'''<section><div class="w"><div class="chips" id="fl">{''.join(f'<button class="{"on" if k=="all" else ""}" data-k="{k}">{t}</button>' for k,t in F)}</div><div class="gal">{''.join(f'<div class="gi" data-k="{k}"><img src="img/photos/{i}.jpg" alt=""><div class="b"><div class="meta"><span class="cat">{d}</span><span>· {p}</span></div><h3>{t}</h3></div></div>' for k,i,d,p,t in G)}</div></div></section>
 <script>document.querySelectorAll('#fl button').forEach(b=>b.onclick=()=>{{document.querySelectorAll('#fl button').forEach(x=>x.classList.remove('on'));b.classList.add('on');document.querySelectorAll('.gi').forEach(g=>g.classList.toggle('hide',b.dataset.k!='all'&&g.dataset.k!=b.dataset.k))}})</script>'''+\
-sec('white',T('Sắp diễn ra','Upcoming'),T('Hai chương tiếp theo','The next two chapters'),'',''.join(f'<div class="up"><div class="dt"><b>{d}</b>{m}</div><div><h3>{h}</h3><p>{p}</p></div><a class="btn" href="index.html#form" style="margin:0">{T("Đăng ký","Register")}</a></div>' for d,m,h,p in [('28','T11 · 2026',T('Ra mắt CFN · Đà Nẵng','CFN launch · Da Nang'),T('Mạng lưới Tài chính Hàng hóa.','Commodity Finance Network.')),('20','T12 · 2026',T('Ra mắt hành lang Việt Nam – Thái Lan','Vietnam – Thailand corridor launch'),'')]))
+sec('white',T('Đã diễn ra','Completed'),T('TIN Circle tại Đà Nẵng','TIN Circle in Da Nang'),'',f'<div class="up"><div class="dt"><b>28</b>T11 · 2026</div><div><h3>{T("Ra mắt TIN Circle · Đà Nẵng","TIN Circle launch · Da Nang")}</h3><p>{T("Hạ tầng kiểm chứng lô hàng. Trước đây gọi là CFN.","Shipment verification infrastructure. Formerly known as CFN.")}</p></div><span class="lst">{T("Đã diễn ra","Completed")}</span></div>')+\
+sec('white',T('Sắp diễn ra','Upcoming'),T('Chương tiếp theo','The next chapter'),'',''.join(f'<div class="up"><div class="dt"><b>{d}</b>{m}</div><div><h3>{h}</h3><p>{p}</p></div><a class="btn" href="index.html#form" style="margin:0">{T("Đăng ký","Register")}</a></div>' for d,m,h,p in [('20','T12 · 2026',T('Ra mắt hành lang Việt Nam – Thái Lan','Vietnam – Thailand corridor launch'),'')]))
 page('activities.html','Activities · GOE','activities.html',ACT)
 
 # ================= BLOG + ARTICLE
